@@ -3,9 +3,10 @@
 #   ./prod status                                    overview of all productions
 #   ./prod <production> check                        is its FairShip ready to run?
 #   ./prod <production> muonback short|test500|full  step 1: MuonBack simulation + reco
+#   ./prod <production> muonback resume <cluster>    step 1 again for the jobs of <cluster> without reco file
 #   ./prod <production> ntuple <cluster>             step 2: select muons from a MuonBack cluster
 #   ./prod <production> dis <cluster>                step 3: DIS for the selected muons
-# Add --dry-run to the last three to see what would be submitted, without submitting.
+# Add --dry-run to the muonback, ntuple and dis steps to see what would be submitted, without submitting.
 set -euo pipefail
 shopt -s nullglob
 
@@ -21,7 +22,7 @@ TR_DIS_PER_MUON=1000
 DRY_RUN=false
 
 die() { echo "ERROR: $*" >&2; exit 1; }
-usage() { sed -n '2,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 1; }
 productions() { local c; for c in "$ROOT"/*/config.sh; do basename "$(dirname "$c")"; done; }
 count() { find -H "$1" -mindepth 2 -maxdepth 2 -name "$2" 2>/dev/null | wc -l; }
 job_folders() { find -H "$1" -mindepth 1 -maxdepth 1 -type d -name 'job_*' | wc -l; }
@@ -106,8 +107,50 @@ submit() {  # submit <step> <sub file> <description> VAR=VALUE...
         "$BRANCH" "$(git -C "$FAIRSHIP" rev-parse --short HEAD)" >> "$PROD_DIR/submissions.log"
 }
 
+cmd_muonback_resume() {  # rerun the jobs of a MuonBack cluster that have no reco file, into the same cluster folder
+    local cluster=${1:-}
+    [ -n "$cluster" ] || die "which MuonBack cluster? Available: $(ls "$MUONBACK_BASE" 2> /dev/null | tr '\n' ' ')"
+    local dir=$MUONBACK_BASE/$cluster
+    [ -d "$dir" ] || die "no MuonBack output $dir"
+
+    # job list and commit of the original submission
+    local line list commit joblist
+    line=$(grep -E "muonback cluster=$cluster +jobs=" "$PROD_DIR/submissions.log" | head -1) \
+        || die "cluster $cluster is not a muonback submission in $PROD_DIR/submissions.log"
+    list=$(grep -oP 'jobs=\K\S+' <<< "$line")
+    commit=$(grep -oP 'commit=\K\S+' <<< "$line")
+    joblist=$PIPELINE/jobs/$list.txt
+    [ -f "$joblist" ] || die "job list $joblist of cluster $cluster is gone"
+    require_ready
+    [ "$(git -C "$FAIRSHIP" rev-parse --short HEAD)" = "$commit" ] \
+        || die "cluster $cluster was made with commit $commit, $FAIRSHIP is now at $(git -C "$FAIRSHIP" rev-parse --short HEAD)"
+
+    # the original jobs and earlier resumes of this cluster (their arguments end with the cluster number)
+    local active
+    active=$(condor_q -constraint "regexp(\" $cluster\$\", Arguments)" -af ProcId 2> /dev/null | wc -l)
+    [ "$active" -eq 0 ] || die "$active jobs for cluster $cluster are still in the queue"
+
+    # job_<n> is line n+1 of the job list; append n as 4th column for the jobs without a reco file
+    local resume_list missing
+    mkdir -p "$PROD_DIR/logs/muonback"
+    resume_list=$PROD_DIR/logs/muonback/resume_${cluster}_$(date +%Y%m%d_%H%M%S).txt
+    find -H "$dir" -mindepth 2 -maxdepth 2 -name 'reco_*.root' -printf '%h\n' | sed 's|.*/job_||' \
+        | awk -v OFS=, 'NR == FNR { done[$1] = 1; next } !((FNR - 1) in done) { print $0, FNR - 1 }' - "$joblist" \
+        > "$resume_list"
+    missing=$(wc -l < "$resume_list")
+    echo "MuonBack $cluster (jobs=$list, commit $commit): $missing of $(awk 'END { print NR }' "$joblist") jobs have no reco file"
+    [ "$missing" -gt 0 ] || { rm -f "$resume_list"; return; }
+    echo "rerunning job_$(cut -d, -f4 "$resume_list" | head -5 | paste -sd' ') ...  (list: $resume_list)"
+
+    submit muonback "$PIPELINE/muonback.sub" "resume=$cluster jobs=$list missing=$missing" \
+        MUONBACK_BASE="$MUONBACK_BASE" JOBLIST="$resume_list" OUTCLUSTER="$cluster"
+    [ "$DRY_RUN" = true ] && { rm -f "$resume_list"; return; }
+    echo "Output: $dir   Next, when done: ./prod status, then ./prod $NAME ntuple $cluster"
+}
+
 cmd_muonback() {
     local list=${1:-}
+    [ "$list" = resume ] && { cmd_muonback_resume "${2:-}"; return; }
     local joblist=$PIPELINE/jobs/$list.txt
     if [ -z "$list" ] || [ ! -f "$joblist" ]; then
         die "choose a job list: $(cd "$PIPELINE/jobs" && ls | sed 's/\.txt$//' | tr '\n' ' ')"

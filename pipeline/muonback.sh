@@ -8,8 +8,8 @@ set -eo pipefail
 #   $3 = inputFile      muon background flux file to sample from
 #   $4 = startEvent     first event to read from inputFile
 #   $5 = nEvents        number of events to generate
-#   $6 = ProcId         $(Process)
-#   $7 = ClusterId      $(Cluster)
+#   $6 = ProcId         job number, $(Process) or the original job number when resuming a cluster
+#   $7 = ClusterId      output cluster, $(Cluster) or the cluster being resumed
 
 FAIRSHIP=$1
 MUONBACK_BASE=$2

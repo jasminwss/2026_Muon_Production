@@ -1,10 +1,12 @@
 # Filled in by ../prod: PIPELINE, PROD_DIR, FAIRSHIP, MUONBACK_BASE, JOBLIST
+# and for "muonback resume" also OUTCLUSTER (the old cluster to complete). A resume job list has a 4th column,
+# the original job number. Without them a job is job_<Process> of its own cluster, as before.
 executable = $(PIPELINE)/muonback.sh
-arguments  = "$(FAIRSHIP) $(MUONBACK_BASE) $(inputFile) $(startEvent) $(nEvents) $(Process) $(Cluster)"
+arguments  = "$(FAIRSHIP) $(MUONBACK_BASE) $(inputFile) $(startEvent) $(nEvents) $(JOB:$(Process)) $(OUTCLUSTER:$(Cluster))"
 
 initialdir = $(PROD_DIR)/logs/muonback
-output     = job_$(Cluster)_$(Process).out
-error      = job_$(Cluster)_$(Process).err
+output     = job_$(OUTCLUSTER:$(Cluster))_$(JOB:$(Process)).out
+error      = job_$(OUTCLUSTER:$(Cluster))_$(JOB:$(Process)).err
 log        = job_$(Cluster).log
 
 notify_user  = jasminvweiss@gmail.com
@@ -15,6 +17,8 @@ request_CPUs   = 1
 request_memory = 6 GB
 request_disk   = 5 GB
 
+# 24 h. With "longlunch" (2 h) 1173 of 8256 jobs of no_SBT_no_balloon 13178625 were killed for wall time,
+# and a killed job leaves nothing on EOS (muonback.sh copies only at the end).
 +JobFlavour = "tomorrow"
 
 on_exit_remove = (ExitBySignal == False) && (ExitCode == 0)
@@ -24,4 +28,4 @@ requirements   = (OpSysAndVer =?= "AlmaLinux9") && (Machine =!= LastRemoteHost)
 
 max_materialize = 300
 
-queue inputFile,startEvent,nEvents from $(JOBLIST)
+queue inputFile,startEvent,nEvents,JOB from $(JOBLIST)
