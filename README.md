@@ -9,10 +9,13 @@ Jede Produktion besteht aus MuonBack und dem darauf aufbauenden DIS. Sie hat ihr
 | `first6_SBT` | `FairShip_first6` | `sbt-first6` | nur die ersten 37 Zellen |
 | `last5_SBT` | `FairShip_last5` | `sbt-last5` | nur die letzten 30 Zellen |
 | `support_structure` | `FairShip_support` | `support-structure` | nur Stahlstruktur, sensitiv |
+| `support_onlysides` | `FairShip_support_onlysides` | `support-onlysides` | Stahlstruktur ohne Längsträger oben/unten, sensitiv |
 | `no_SBT` | `FairShip_noSBT` | `no-SBT` | kein SBT |
 | `no_SBT_no_balloon` | `FairShip_noSBTnoballoon` | `no-SBT-no-balloon` | kein SBT und kein He- Balloon |
 
 In den vier SBT-Produktionen kommen Wand- und Rib-Dicke sowie das Material aus `geometry/veto_config_*.yaml` des jeweiligen Branches, nicht aus festen Werten in `veto.cxx`.
+
+Die Reco (`ShipReco.py`) läuft in allen Produktionen mit dem ACTS-Track-Fitter (`--trackFitter acts`) und der Calo-PID. ACTS schreibt die Branches `RecoTracks`, `RecoVertices` und `Particles`; die genfit-Branches `FitTracks` und `goodTracks` gibt es in den `reco_*.root`-Dateien nicht mehr.
 
 ## DIS-Simulation: alle Befehle in der richtigen Reihenfolge
 
@@ -85,7 +88,7 @@ Fertige Schritte werden dabei übersprungen, wiederholt wird nur, was noch fehlt
 
 **Wichtig:**
 - `<cluster>` ist bei `ntuple` und `dis` immer die Nummer der MuonBack-Produktion, nicht die des nTuple-Jobs.
-- Vor jedem Submit läuft `check`. Es bricht ab, wenn der Worktree auf dem falschen Branch ist, uncommitted Änderungen hat, `muondis-fix` oder die Calo-PID fehlen oder der Build älter als die Geometrie ist.
+- Vor jedem Submit läuft `check`. Es bricht ab, wenn der Worktree auf dem falschen Branch ist, uncommitted Änderungen hat, `muondis-fix`, die Calo-PID oder der ACTS-Track-Fitter (`libShipActsTracking.so`) fehlen oder der Build älter als die Geometrie ist.
 - Mit `--dry-run` zeigen `muonback`, `ntuple` und `dis` nur an, was submittet würde.
 
 ## Wo liegt was
