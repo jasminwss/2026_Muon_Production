@@ -1,3 +1,7 @@
 2026-11-11 12:22:01  muonback cluster=13170520  jobs=test500  branch=no-sbt-no-balloon commit=fb34249a5
 2026-11-11 21:52:29  ntuple   cluster=13172370  muonback=13170520 files=500  branch=no-sbt-no-balloon commit=fb34249a5
 2026-11-11 22:15:19  dis      cluster=13172373  muonback=13170520 sample=Tr muons=25 jobs=25  branch=no-sbt-no-balloon commit=fb34249a5
+2026-11-14 09:01:43  muonback cluster=13178625  jobs=full  branch=no-sbt-no-balloon commit=fb34249a5
+2026-11-18 11:26:44  muonback cluster=13195344  resume=13178625 jobs=full missing=1173  branch=no-sbt-no-balloon commit=fb34249a5
+2026-11-18 23:09:48  ntuple   cluster=13196082  muonback=13178625 files=8256  branch=no-sbt-no-balloon commit=fb34249a5
+2026-11-19 09:48:30  dis      cluster=13198242  muonback=13178625 sample=Tr muons=408 jobs=408  branch=no-sbt-no-balloon commit=fb34249a5

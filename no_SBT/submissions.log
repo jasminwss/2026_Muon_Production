@@ -1,3 +1,11 @@
 2026-11-11 12:17:15  muonback cluster=13170519  jobs=test500  branch=no-sbt commit=2698ca930
 2026-11-11 21:51:46  ntuple   cluster=13172369  muonback=13170519 files=500  branch=no-sbt commit=2698ca930
 2026-11-11 22:14:53  dis      cluster=13172372  muonback=13170519 sample=Tr muons=20 jobs=20  branch=no-sbt commit=2698ca930
+2026-11-14 09:01:23  muonback cluster=13178624  jobs=full  branch=no-sbt commit=2698ca930
+2026-11-16 18:29:59  ntuple   cluster=13179892  muonback=13178624 files=7601  branch=no-sbt commit=2698ca930
+2026-11-16 22:11:54  dis      cluster=13183143  muonback=13178624 sample=Tr muons=372 jobs=372  branch=no-sbt commit=2698ca930
+2026-11-18 11:39:10  muonback cluster=13195349  resume=13178624 jobs=full missing=656  branch=no-sbt commit=2698ca930
+2026-11-18 23:13:30  note     MuonDIS/13178624 (ntuple 13179892, dis 13183143, 7601 jobs) moved to MuonDIS/13178624_old_7601jobs, redone with all 8256
+2026-11-18 23:14:42  note     MuonDIS/13178624 (ntuple 13179892, dis 13183143, 7601 jobs) moved to MuonDIS/13178624_old_7601jobs, redone with all 8256
+2026-11-19 09:49:03  ntuple   cluster=13198246  muonback=13178624 files=8256  branch=no-sbt commit=2698ca930
+2026-11-19 13:48:53  dis      cluster=13199274  muonback=13178624 sample=Tr muons=416 jobs=416  branch=no-sbt commit=2698ca930
